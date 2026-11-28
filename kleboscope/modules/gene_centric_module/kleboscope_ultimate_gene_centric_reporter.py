@@ -14,6 +14,7 @@ import sys
 import json
 import re
 import argparse
+from io import StringIO
 import pandas as pd
 import numpy as np
 from pathlib import Path
@@ -372,7 +373,13 @@ class KleboHTMLParser:
             return {}
 
     def parse_mge_summary_html(self, file_path: Path) -> Dict[str, Any]:
-        """Parse the MGE summary HTML."""
+        """Parse the MGE summary HTML into per-sample mobileOG records.
+
+        Locates the results table (Sample + mobileOG headers), parses it
+        with pd.read_html from an in-memory StringIO (pandas 3 no longer
+        accepts literal HTML strings), and returns per-sample aggregate
+        counts plus the MGEFinder interpretation note.
+        """
         print(f"  Parsing MGE summary: {file_path.name}")
         try:
             with open(file_path, 'r', encoding='utf-8') as f:
@@ -381,12 +388,13 @@ class KleboHTMLParser:
             per_sample = {}
             mge_table = None
             for table in soup.find_all('table'):
-                header_text = ' '.join(th.get_text().strip() for th in table.find_all('th'))
+                header_text = ' '.join(
+                    th.get_text().strip() for th in table.find_all('th'))
                 if 'Sample' in header_text and 'mobileOG' in header_text:
                     mge_table = table
                     break
             if mge_table:
-                df = pd.read_html(str(mge_table))[0]
+                df = pd.read_html(StringIO(str(mge_table)))[0]
                 df.columns = [str(c).strip() for c in df.columns]
                 for _, row in df.iterrows():
                     sample = self.normalize_sample_id(row.get('Sample', ''))

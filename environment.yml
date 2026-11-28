@@ -23,7 +23,7 @@ dependencies:
   - prodigal>=2.6.3
   - fastani>=1.3.0
   - perl
-  - kaptive>=3.1.0
+  - kaptive==3.3.2
   - any2fasta
   - blast>=2.13.0
   # Perl dependencies

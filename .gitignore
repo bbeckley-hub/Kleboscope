@@ -30,3 +30,5 @@ kleboscope/modules/mlst_module/db
 kleboscope/modules/mlst_module/bin
 kleboscope/modules/mge_module/mobileOG-db
 
+GCA_011066505.1.fna
+offline_test/
